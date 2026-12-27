@@ -641,10 +641,11 @@ function paintScrub(){
 }
 addEventListener('resize', paintScrub);
 /* Standing rule in this family: a reload lands exactly where you were, never at the
-   start, and the address bar is always shareable. */
+   start, and the address bar is always shareable. The regular season view is the one
+   exception: it always opens on the latest matchday, so its link carries no number. */
 function syncHash(){
   const want = VIEW === 'bracket' ? '#bracket'
-    : VIEW === 'reg' ? `#reg/${G}` : `#race/${RACETAB}/${G}`;
+    : VIEW === 'reg' ? '#reg' : `#race/${RACETAB}/${G}`;
   if (location.hash !== want) history.replaceState(null, '', want);
   PREF.set('game', G);
   updateSocialMeta();
@@ -690,8 +691,8 @@ function updateSocialMeta(){
 }
 function readHash(){
   if ((location.hash || '') === '#bracket') return {view: 'bracket'};
-  const gm = /^#reg\/(\d+)$/.exec(location.hash || '');
-  if (gm) return {view: 'reg', g: +gm[1]};
+  // Older links carry a game number (#reg/33); it is ignored on purpose.
+  if (/^#reg(\/\d+)?$/.test(location.hash || '')) return {view: 'reg', g: CAP};
   const rm = /^#race\/(?:(conf|div|league)\/)?(\d+)$/.exec(location.hash || '');
   if (rm) return {view: 'race', tab: rm[1], g: +rm[2]};
   // The towers are gone. A link made for them (#conf/82, #div/40, or the older
@@ -1297,7 +1298,7 @@ addEventListener('keydown', e => {
     setG(h.g);
   } else {
     let g = CAP;
-    try { const saved = +PREF.get('game', CAP); if (saved >= 1 && saved <= CAP) g = saved; }
+    if (VIEW !== 'reg') try { const saved = +PREF.get('game', CAP); if (saved >= 1 && saved <= CAP) g = saved; }
     catch(e){}
     setG(g);
   }
