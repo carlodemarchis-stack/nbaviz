@@ -179,6 +179,9 @@ body.race #wrap,body.reg #wrap{display:flex;flex-direction:column}
 .rcrow .rec{text-align:right;color:var(--dim);letter-spacing:.01em}
 /* The bigger number bright, the other quiet -- see recHtml(). */
 .rcrow .rec b,.rgrow .rec b{color:#fff;font-weight:700}
+/* Two right-aligned columns: losses always take two digits' room, so the dash and the
+   wins before it fall in the same place on every row. */
+.rec .rl{display:inline-block;min-width:1.2em;text-align:right}
 .rcrow .tag{font-size:9.5px;font-weight:700;letter-spacing:.06em;text-align:center;
   border-radius:4px;padding:2px 0;color:#ff8b84;
   border:1px solid color-mix(in srgb,var(--acc) 55%,transparent)}
@@ -640,14 +643,12 @@ function paintScrub(){
   dot.textContent = G;
 }
 addEventListener('resize', paintScrub);
-/* Standing rule in this family: a reload lands exactly where you were, never at the
-   start, and the address bar is always shareable. The regular season view is the one
-   exception: it always opens on the latest matchday, so its link carries no number. */
+/* A reload lands on the view and tab you were on, but always on the latest matchday, so
+   the link names the view and carries no game number. */
 function syncHash(){
   const want = VIEW === 'bracket' ? '#bracket'
-    : VIEW === 'reg' ? '#reg' : `#race/${RACETAB}/${G}`;
+    : VIEW === 'reg' ? '#reg' : `#race/${RACETAB}`;
   if (location.hash !== want) history.replaceState(null, '', want);
-  PREF.set('game', G);
   updateSocialMeta();
 }
 
@@ -691,16 +692,16 @@ function updateSocialMeta(){
 }
 function readHash(){
   if ((location.hash || '') === '#bracket') return {view: 'bracket'};
-  // Older links carry a game number (#reg/33); it is ignored on purpose.
-  if (/^#reg(\/\d+)?$/.test(location.hash || '')) return {view: 'reg', g: CAP};
-  const rm = /^#race\/(?:(conf|div|league)\/)?(\d+)$/.exec(location.hash || '');
-  if (rm) return {view: 'race', tab: rm[1], g: +rm[2]};
+  // Older links carry a game number (#reg/33, #race/conf/33); it is ignored on purpose.
+  if (/^#reg(\/\d+)?$/.test(location.hash || '')) return {view: 'reg'};
+  const rm = /^#race(?:\/(conf|div|league))?(?:\/\d+)?$/.exec(location.hash || '');
+  if (rm) return {view: 'race', tab: rm[1]};
   // The towers are gone. A link made for them (#conf/82, #div/40, or the older
-  // #league/wins/82) opens the race at the same game, on the tab that has the same name
+  // #league/wins/82) opens the race on the tab that has the same name
   // as the grouping it asked for.
-  const m = /^#(league|conf|div)\/(?:[a-z]+\/)?(\d+)$/.exec(location.hash || '');
+  const m = /^#(league|conf|div)\/(?:[a-z]+\/)?\d+$/.exec(location.hash || '');
   if (!m) return null;
-  return {view: 'race', tab: m[1], g: +m[2]};
+  return {view: 'race', tab: m[1]};
 }
 document.getElementById('slider').max = MAXG;
 paintScrub();
@@ -1062,9 +1063,10 @@ function gnoLabel(){
 /* The record, with the larger of its two numbers in white -- wins for a winning team,
    losses for a losing one, so the column says at a glance which way a season went.
    Level records light both, except 0-0, which says nothing yet. */
-const recHtml = r => r.w > r.l ? `<b>${r.w}</b>-${r.l}`
-  : r.l > r.w ? `${r.w}-<b>${r.l}</b>`
-  : r.w ? `<b>${r.w}</b>-<b>${r.l}</b>` : `${r.w}-${r.l}`;
+const recHtml = r => {
+  const n = (v, on) => on ? `<b>${v}</b>` : v;
+  return `${n(r.w, r.w && r.w >= r.l)}-<span class="rl">${n(r.l, r.l && r.l >= r.w)}</span>`;
+};
 
 /* ---------- the regular season, every game ---------- */
 let REGROWS = {};
@@ -1288,20 +1290,15 @@ addEventListener('keydown', e => {
 
 (function start(){
   const h = readHash();
-  // #bracket is the whole state that view has; a race link names its tab and its game.
+  // #bracket is the whole state that view has; a race link names its tab.
   if (h && h.view === 'bracket'){ VIEW = 'bracket'; drawViews(); return applyView(); }
   if (h){
     // A link that names the race (or the old towers) is a request for it: it beats the
     // view remembered from last time.
     VIEW = h.view === 'reg' ? 'reg' : 'race'; PREF.set('view', VIEW); drawViews();
     if (h.tab){ RACETAB = h.tab; PREF.set('racetab', h.tab); }
-    setG(h.g);
-  } else {
-    let g = CAP;
-    if (VIEW !== 'reg') try { const saved = +PREF.get('game', CAP); if (saved >= 1 && saved <= CAP) g = saved; }
-    catch(e){}
-    setG(g);
   }
+  setG(CAP);
   // Paints the remembered view -- the race, or the bracket over it.
   applyView();
 })();
