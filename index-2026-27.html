@@ -445,9 +445,9 @@ a{color:inherit}
    stays a caption underneath it. */
 .rankno em{display:block;margin-top:7px;padding-left:2px;font-style:normal;font-weight:700;
   line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;
-  color:rgba(232,236,245,.5);font-size:clamp(15px,2vw,28px)}
-.rankno span{display:block;margin-top:4px;padding-left:2px;font-size:9px;
-  letter-spacing:.17em;text-transform:uppercase;color:rgba(150,166,205,.42)}
+  color:#fff;font-size:clamp(24px,3.2vw,46px)}
+.rankno span{display:block;margin-top:5px;padding-left:2px;font-size:13px;font-weight:600;
+  letter-spacing:.17em;text-transform:uppercase;color:rgba(232,236,245,.82)}
 /* Bounded by the box's height AND its width -- the jersey is one or two digits, the rank
    one to three, and its width budget is set inline by digit count so it never runs
    into a two-digit jersey. The
@@ -455,7 +455,8 @@ a{color:inherit}
 @supports (container-type: size){
   .jerseyno{font-size:min(74cqh, 42cqw)}
   .rankno b{font-size:min(41cqh, var(--rw, 30cqw))}
-  .rankno em{font-size:min(9cqh, 6cqw)}
+  .rankno em{font-size:min(13cqh, 10cqw)}
+  .rankno span{font-size:clamp(10px, min(4cqh, 3.4cqw), 16px)}
 }
 
 /* Points / Assists / Rebounds over the same game chart. */
@@ -743,7 +744,8 @@ kbd{font:inherit;font-size:11px;background:var(--pan);border:1px solid var(--lin
   .jerseyno{font-size:min(68cqh,42cqw)}
   .jteam{font-size:10px}
   .rankno b{font-size:min(41cqh, var(--rw, 30cqw))}
-  .rankno em{font-size:min(9cqh, 6cqw)}
+  .rankno em{font-size:min(13cqh, 10cqw)}
+  .rankno span{font-size:clamp(10px, min(4cqh, 3.4cqw), 16px)}
   /* Hanging the close button outside the box puts it off the right edge of a phone. */
 }
 </style>
